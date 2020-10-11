@@ -38,6 +38,8 @@ float *SampleSet::GenerateData(const bool normalize)
     float xCoord, yCoord,zCoord;
     float maxTemp=0.;
     int currInd;
+    float vMin = std::numeric_limits<float>::max();
+    float vMax = std::numeric_limits<float>::min();
     //construct data volume
     for(int x=0; x < _cubeDim; x++)
     {
@@ -54,8 +56,10 @@ float *SampleSet::GenerateData(const bool normalize)
 
                 //add quad to xy
                 dataBuff[currInd]=Temperature(xCoord,yCoord,zCoord);
-                if (normalize)
-                    dataBuff[currInd] = (dataBuff[currInd]-TEMPMIN)/(TEMPMAX-TEMPMIN);
+
+                vMin = std::min(vMin,dataBuff[currInd]);
+                vMax = std::max(vMax,dataBuff[currInd]);
+
                 if(dataBuff[currInd]>maxTemp)
                     maxTemp=dataBuff[currInd];
                 //printf("%i (%.2f,%.2f,%.2f)\n",currInd,dataBuff[currInd],dataBuff[currInd+1],dataBuff[currInd+2]);
@@ -66,10 +70,16 @@ float *SampleSet::GenerateData(const bool normalize)
         }
     }
 
+    if(normalize)
+    {
+        float vRange = vMax-vMin;
+        for (unsigned int i=0; i<buffSize; ++i)
+            dataBuff[i] = (dataBuff[i]-vMin)/vRange;
+    }
     return dataBuff;
 }
 
-void SampleSet::SetCubDim(const unsigned int &cubeDim)
+void SampleSet::SetCubeDim(const unsigned int &cubeDim)
 {
     _cubeDim = cubeDim;
 }

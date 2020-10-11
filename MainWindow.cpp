@@ -1,16 +1,33 @@
 #include "MainWindow.h"
 #include "ui_MainWindow.h"
 
+
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , _ui(new Ui::MainWindow)
+    ,_currentRenderer(-1)
 {
     _ui->setupUi(this);
+
+    //initialize various views
+    _renderers = GetDefaultRenderers(_ui->glDataView);
+
+    QStackedWidget* stack = _ui->viewPanelsStack;
+    for (auto rPtr : _renderers)
+    {
+        QWidget* panel = rPtr->GetPanel(stack);
+        stack->addWidget(panel);
+        _ui->renderCombo->addItem(QString::fromStdString(rPtr->GetLabel()));
+
+    }
 }
 
 MainWindow::~MainWindow()
 {
     delete _ui;
+    for (auto rPtr: _renderers)
+        delete rPtr;
 }
 
 
@@ -18,4 +35,17 @@ void MainWindow::on_resetButton_clicked()
 {
     _ui->glDataView->ResetPosition();
     _ui->glDataView->update();
+}
+
+void MainWindow::on_renderCombo_currentIndexChanged(int index)
+{
+    _ui->viewPanelsStack->setCurrentIndex(index);
+    _currentRenderer=index;
+    _ui->glDataView->SetRenderer(_renderers[_currentRenderer]);
+
+}
+
+void MainWindow::on_drawCageCB_toggled(bool checked)
+{
+    _ui->glDataView->drawCage(checked);
 }

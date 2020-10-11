@@ -1,7 +1,11 @@
 #version 450
 
 uniform sampler3D volData;
+uniform float minVal = 0.0;
+uniform float maxVal = 1.0;
 
+uniform bool isOutline = false;
+uniform vec4 outlineColor = vec4(0.,0.,0.,1.);
 in vec3 fstu;
 
 out vec4 outColor;
@@ -92,14 +96,20 @@ float Lookup(vec3 inVec)
 {
 	//output temp seems to have its intensity halved; not sure why
         float ret;
-        ret=texture(volData,inVec).r*2.;
+        ret=texture(volData,inVec).r;
         return ret;
 }
 
 void main(void)
 {
-    float temp=Lookup(fstu);
-    outColor=ColorForTemp(temp);
-    //outColor=vec4(fstu,1.);
+    if(!isOutline)
+    {
+        float temp=Lookup(fstu);
+        if (temp<minVal || temp>maxVal)
+            discard;
+        outColor=ColorForTemp(temp);
+    }
+    else
+        outColor= outlineColor;
 
 }

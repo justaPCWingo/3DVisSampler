@@ -4,21 +4,27 @@
 #include "Context.h"
 #include <string>
 
+class ExampleGLView;
+
 class BaseRenderer
 {
 public:
-    BaseRenderer(StateContext* cxt);
+    BaseRenderer(ExampleGLView* glView);
 
     virtual ~BaseRenderer() {};
 
     virtual std::string GetLabel() const=0;
     virtual QWidget* GetPanel(QWidget* parent)=0;
 
-    virtual void initGL(StateContext *cxt) {};
+    virtual void initGL(StateContext *cxt) {_initialized=true;};
     virtual void drawGL(StateContext *cxt)=0;
     virtual void cleanupGL(StateContext *cxt) {};
 
+
+    bool initialized() const;
+
 protected:
-    StateContext* _cxt;
+    bool _initialized;
+    ExampleGLView* _glView;
 };
 

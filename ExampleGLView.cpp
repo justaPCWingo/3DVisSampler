@@ -1,5 +1,6 @@
 #include "GLIncludes.h"
 #include "ExampleGLView.h"
+#include "SampleSet.h"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
 
@@ -9,7 +10,9 @@ using namespace glm;
 ExampleGLView::ExampleGLView(QWidget* parent, Qt::WindowFlags f)
     :QOpenGLWidget(parent,f)
     ,_mouseDown(false)
+    ,_drawCage(true)
     ,_dragAnchor(0.)
+    ,_activeRenderer(nullptr)
 {
     QSurfaceFormat format;
     format.setVersion(4,3);
@@ -29,6 +32,30 @@ void ExampleGLView::ResetPosition()
     UpdateZStep(6);
 }
 
+bool ExampleGLView::drawCage() const
+{
+    return _drawCage;
+}
+
+void ExampleGLView::drawCage(const bool &d)
+{
+    if (d!=_drawCage)
+    {
+        _drawCage = d;
+        update();
+    }
+}
+
+void ExampleGLView::SetRenderer(BaseRenderer *rndr)
+{
+    if (rndr != _activeRenderer)
+    {
+        _activeRenderer = rndr;
+        update();
+    }
+
+}
+
 
 void ExampleGLView::initializeGL()
 {
@@ -40,7 +67,7 @@ void ExampleGLView::initializeGL()
 
     const GLfloat hExt = 1.f;
     //const GLfloat subExt = hExt/2.;
-    const GLuint END = 9999;
+    const GLuint END = StateContext::END_INDEX;
     GLfloat CUBE_verts[] =  {-hExt, hExt, hExt,  // 0
                              -hExt,-hExt, hExt,  // 1
                               hExt,-hExt, hExt,  // 2
@@ -77,7 +104,7 @@ void ExampleGLView::initializeGL()
 //    glEnable(GL_DEPTH_TEST);
 //    glEnable(GL_CULL_FACE);
 //    glCullFace(GL_BACK);
-//    glEnable(GL_PRIMITIVE_RESTART);
+    glEnable(GL_PRIMITIVE_RESTART);
     glPrimitiveRestartIndex(StateContext::END_INDEX);
 
     glGenVertexArrays(VAO_COUNT,_cxt.vao);
@@ -115,9 +142,19 @@ void ExampleGLView::initializeGL()
     _cxt.fMvpLoc = _cxt.sMgr.GetUniformLocation(_cxt.fillProg,"mvpMat");
     _cxt.fColorLoc = _cxt.sMgr.GetUniformLocation(_cxt.fillProg,"fillColor");
 
+    SampleSet data=SampleSet{{	 1.00f,	 0.00f,	 0.00f,	 90.00f	},
+                             {	-1.00f,	 0.30f,	 0.00f,	120.00f	},
+                             {	 0.00f,	 1.00f,	 0.00f,	120.00f	},
+                             {	 0.00f,	 0.40f,	 1.00f,	170.00f	},};
+    const unsigned int NDIM = 32;
+    data.SetCubeDim(NDIM);
+    _cxt.dataTex = LoadSampleSet(data);
+
 
     ResetPosition();
 
+    if(_activeRenderer)
+        _activeRenderer->initGL(&_cxt);
 }
 
 
@@ -129,12 +166,17 @@ void ExampleGLView::resizeGL(int w, int h)
 void ExampleGLView::paintGL()
 {
     _cxt.UpdateMVP();
-    std::cout<<_cxt.viewMat<<std::endl;
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
 
-    //... Draw selected view here
+    if (_drawCage)
+        DrawCage();
+    if (_activeRenderer)
+    {
+        if (!_activeRenderer->initialized())
+            _activeRenderer->initGL(&_cxt);
+        _activeRenderer->drawGL(&_cxt);
+    }
 
-    DrawCage();
 }
 
 
@@ -151,6 +193,7 @@ void ExampleGLView::closeEvent(QCloseEvent *event)
 
 void ExampleGLView::DrawCage()
 {
+    glEnable(GL_DEPTH_TEST);
     //draw cage
     glBindVertexArray(_cxt.vao[CAGE_VAO]);
 
@@ -159,7 +202,8 @@ void ExampleGLView::DrawCage()
     glUniform4fv(_cxt.fColorLoc,1,glm::value_ptr(glm::vec4(1.,1.,1.,1.)));
 
     glDrawElements(GL_LINES,24,GL_UNSIGNED_INT,0);
-
+    glBindVertexArray(0);
+    glDisable(GL_DEPTH_TEST);
 }
 
 
@@ -281,4 +325,30 @@ void ExampleGLView::wheelEvent(QWheelEvent *event)
     UpdateZStep(angle*stepSize);
     update();
     event->accept();
+}
+
+GLuint ExampleGLView::LoadSampleSet(SampleSet & samples)
+{
+    GLfloat* buff = samples.GenerateData(true);
+    unsigned int cubedim = samples.GetCubeDim();
+
+    //glUseProgram(_cxt.dataProg);
+    //glUniform2fv(cxt.dRngLoc,1,glm::value_ptr(samples.GetValueRange()));
+    //glUniform1i(_cxt.dvolLoc,0);
+
+    GLuint ret=0;
+    glGenTextures(1,&ret);
+    glBindTexture(GL_TEXTURE_3D,ret);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    glActiveTexture(GL_TEXTURE0);
+    glTexImage3D(GL_TEXTURE_3D,0,GL_RED,cubedim,cubedim,cubedim,0,GL_RED,GL_FLOAT,buff);
+
+    delete[] buff;
+    return ret;
+
 }

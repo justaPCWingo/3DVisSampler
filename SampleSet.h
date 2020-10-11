@@ -13,7 +13,7 @@ public:
 
     float* GenerateData(const bool normalize = false);
 
-    void SetCubDim(const unsigned int & cubeDim);
+    void SetCubeDim(const unsigned int & cubeDim);
     unsigned int GetCubeDim() const;
 
     glm::vec2 GetValueRange() const;

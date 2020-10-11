@@ -1,6 +1,7 @@
 #pragma once
-
+#include "renderers/renderers.h"
 #include <QMainWindow>
+#include <vector>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -17,6 +18,13 @@ public:
 private slots:
     void on_resetButton_clicked();
 
+    void on_renderCombo_currentIndexChanged(int index);
+
+    void on_drawCageCB_toggled(bool checked);
+
 private:
     Ui::MainWindow *_ui;
+
+    RenderersArray _renderers;
+    int _currentRenderer;
 };

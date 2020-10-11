@@ -19,28 +19,36 @@ LIBS += \
 
 SOURCES += \
     Context.cpp \
+    GLErrStream.cpp \
     ShaderMgr.cpp \
     SampleSet.cpp \
     ExampleGLView.cpp \
     main.cpp \
     MainWindow.cpp \
     renderers/BaseRenderer.cpp \
+    renderers/FenceProbePanel.cpp \
+    renderers/FenceProbeRenderer.cpp \
     renderers/PtCloudPanel.cpp \
     renderers/PtCloudRenderer.cpp
 
 HEADERS += \
     Context.h \
+    GLErrStream.h \
     ShaderMgr.h \
     SampleSet.h \
     ExampleGLView.h \
     GLIncludes.h \
     MainWindow.h \
     renderers/BaseRenderer.h \
+    renderers/FenceProbePanel.h \
+    renderers/FenceProbeRenderer.h \
     renderers/PtCloudPanel.h \
-    renderers/PtCloudRenderer.h
+    renderers/PtCloudRenderer.h \
+    renderers/renderers.h
 
 FORMS += \
     MainWindow.ui \
+    renderers/FenceProbePanel.ui \
     renderers/PtCloudPanel.ui
 
 # Default rules for deployment.
@@ -49,9 +57,10 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 DISTFILES += \
-    ../DirVolRenPOC/shaders/DVR.frag \
-    ../DirVolRenPOC/shaders/DVR.vert \
-    ../DirVolRenPOC/shaders/DVR_dbg.frag \
-    ../DirVolRenPOC/shaders/fill.frag \
-    ../DirVolRenPOC/shaders/fill.vert \
-    ../DirVolRenPOC/shaders/sample.frag
+    shaders/DVR.frag \
+    shaders/DVR.vert \
+    shaders/DVR_dbg.frag \
+    shaders/fence.vert \
+    shaders/fill.frag \
+    shaders/fill.vert \
+    shaders/sample.frag
