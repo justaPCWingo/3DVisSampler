@@ -39,7 +39,9 @@ SOURCES += \
     renderers/FenceProbePanel.cpp \
     renderers/FenceProbeRenderer.cpp \
     renderers/PtCloudPanel.cpp \
-    renderers/PtCloudRenderer.cpp
+    renderers/PtCloudRenderer.cpp \
+    renderers/VolRayTracePanel.cpp \
+    renderers/VolRayTraceRenderer.cpp
 
 HEADERS += \
     Context.h \
@@ -54,12 +56,15 @@ HEADERS += \
     renderers/FenceProbeRenderer.h \
     renderers/PtCloudPanel.h \
     renderers/PtCloudRenderer.h \
+    renderers/VolRayTracePanel.h \
+    renderers/VolRayTraceRenderer.h \
     renderers/renderers.h
 
 FORMS += \
     MainWindow.ui \
     renderers/FenceProbePanel.ui \
-    renderers/PtCloudPanel.ui
+    renderers/PtCloudPanel.ui \
+    renderers/VolRayTracePanel.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
