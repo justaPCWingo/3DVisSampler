@@ -63,7 +63,7 @@ void ExampleGLView::initializeGL()
     glewExperimental=GL_TRUE;
     glewInit();
 
-    glClearColor(.8,.8,1.,1.);
+    glClearColor(.8f,.8f,1.f,1.f);
 
     const GLfloat hExt = 1.f;
     //const GLfloat subExt = hExt/2.;
@@ -278,7 +278,7 @@ void ExampleGLView::mousePressEvent(QMouseEvent *event)
     event->accept();
 }
 
-void ExampleGLView::mouseReleaseEvent(QMouseEvent *event)
+void ExampleGLView::mouseReleaseEvent(QMouseEvent * /*event*/)
 {
 }
 

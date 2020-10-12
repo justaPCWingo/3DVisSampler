@@ -70,23 +70,24 @@ void FenceProbeRenderer::initGL(StateContext* cxt)
         GLfloat i;
     };
 
+    const float hExt=1.001f;
     Vert verts[] = {
       // x probe
-        {0.f,-1.f,-1.f,0},
-        {0.f, 1.f,-1.f,0},
-        {0.f, 1.f, 1.f,0},
-        {0.f,-1.f, 1.f,0},
+        {0.f,-hExt,-hExt,0.f},
+        {0.f, hExt,-hExt,0.f},
+        {0.f, hExt, hExt,0.f},
+        {0.f,-hExt, hExt,0.f},
 
         // y probe
-        {-1.f,0.f,-1.f,1.f},
-        { 1.f,0.f,-1.f,1.f},
-        { 1.f,0.f, 1.f,1.f},
-        {-1.f,0.f, 1.f,1.f},
+        {-hExt,0.f,-hExt,hExt},
+        { hExt,0.f,-hExt,hExt},
+        { hExt,0.f, hExt,hExt},
+        {-hExt,0.f, hExt,hExt},
      // z probe
-        {-1.f,-1.f,0.f,2.f},
-        { 1.f,-1.f,0.f,2.f},
-        { 1.f, 1.f,0.f,2.f},
-        {-1.f, 1.f,0.f,2.f}
+        {-hExt,-hExt,0.f,2.f},
+        { hExt,-hExt,0.f,2.f},
+        { hExt, hExt,0.f,2.f},
+        {-hExt, hExt,0.f,2.f}
 
     };
 
@@ -149,7 +150,7 @@ void FenceProbeRenderer::drawGL(StateContext *cxt)
 }
 
 
-void FenceProbeRenderer::cleanupGL(StateContext *cxt)
+void FenceProbeRenderer::cleanupGL(StateContext * /*cxt*/)
 {
     glDeleteBuffers(2,_fenceBuffs);
     glDeleteVertexArrays(1,&_fenceVao);

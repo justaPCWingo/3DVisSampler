@@ -4,14 +4,24 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++11
 
-LIBS += \
-    -lSDL2 \
+linux|unix|macx:LIBS += \
     -lGLEW \
     -lpthread \
     -ldl \
     -lX11 \
     -lGL
 
+# The following win32 should be defined in build settings for local machine.
+#win32:INCLUDEPATH+="C:\Users\pwing\Documents\Programming_stuff\OpenGL_supports\glew-2.1.0\include" \
+#    "C:\Users\pwing\Documents\Programming_stuff\OpenGL_supports\glm"
+
+#ensure include path for glew
+win32:LIBS +=\
+    OpenGL32.lib \
+    glu32.lib \
+    glew32s.lib
+
+win32:DEFINES+=GLEW_STATIC
 
 # You can make your code fail to compile if it uses deprecated APIs.
 # In order to do so, uncomment the following line.

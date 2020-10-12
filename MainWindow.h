@@ -16,11 +16,21 @@ public:
     ~MainWindow();
 
 private slots:
-    void on_resetButton_clicked();
+    void on_frontButton_clicked();
 
     void on_renderCombo_currentIndexChanged(int index);
 
     void on_drawCageCB_toggled(bool checked);
+
+    void on_topButton_clicked();
+
+    void on_rightButton_clicked();
+
+    void on_backButton_clicked();
+
+    void on_bottomButton_clicked();
+
+    void on_leftButton_clicked();
 
 private:
     Ui::MainWindow *_ui;

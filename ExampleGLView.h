@@ -17,6 +17,14 @@ public:
 
     void SetRenderer(BaseRenderer* rndr);
 
+    void UpdateXStep(const float & step);
+    void UpdateYStep(const float & step);
+    void UpdateZStep(const float & step);
+
+    void UpdateXRot(float deg);
+    void UpdateYRot(float deg);
+    void UpdateZRot(float deg);
+
     // QOpenGLWidget interface
 protected:
     void initializeGL() override;
@@ -32,16 +40,9 @@ protected:
     void DrawCage();
     GLuint LoadSampleSet(SampleSet & samples);
 
-    void UpdateXStep(const float & step);
-    void UpdateYStep(const float & step);
-    void UpdateZStep(const float & step);
     void UpdateStep(const glm::vec3 &step);
     void RelativeMdlRot(const glm::quat & axis);
     void CameraMdlRot(const glm::quat & axis);
-    void UpdateXRot(float deg);
-    void UpdateYRot(float deg);
-    void UpdateZRot(float deg);
-
 
     StateContext _cxt;
 

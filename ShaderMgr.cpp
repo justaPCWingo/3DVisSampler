@@ -168,7 +168,8 @@ GLuint ShaderMgr::LoadShaderProgramFromSrc(const STLString &name, const STLStrin
 //        shaders[C_SHAD]=ConstructShader(fragFile, GL_COMPUTE_SHADER);
 //        go=shaders[C_SHAD]>0;
 //    }
-
+    m_progs[name]=ret;
+    return ret;
 }
 
 /** Load, Compile, and Link a shader program, and save it under a specified name.
@@ -410,9 +411,9 @@ int ShaderMgr::CompileFile(const STLString & filepath,const GLuint shader)
 		return 0;
 	
 	//get length
-	unsigned long pos=file.tellg();
+    std::streamoff pos=file.tellg();
 	file.seekg(0,ios::end);
-	unsigned long len=file.tellg();
+    std::streamoff len=file.tellg();
 	file.seekg(pos);
 	//
 	
@@ -516,7 +517,7 @@ GLuint ShaderMgr::ConstructShaderSrc(const STLString &src, const GLuint type)
         go=false;
     }
 
-    if(!CompileSrc(shader, reinterpret_cast<const GLchar*>(src.c_str()),src.size()))
+    if(!CompileSrc(shader, reinterpret_cast<const GLchar*>(src.c_str()),static_cast<GLint>(src.size())))
     {
         std::cerr<<"Failed to load source "<<std::endl;
         DumpInfoLog(shader, true);

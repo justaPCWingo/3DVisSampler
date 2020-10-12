@@ -31,12 +31,6 @@ MainWindow::~MainWindow()
 }
 
 
-void MainWindow::on_resetButton_clicked()
-{
-    _ui->glDataView->ResetPosition();
-    _ui->glDataView->update();
-}
-
 void MainWindow::on_renderCombo_currentIndexChanged(int index)
 {
     _ui->viewPanelsStack->setCurrentIndex(index);
@@ -45,7 +39,48 @@ void MainWindow::on_renderCombo_currentIndexChanged(int index)
 
 }
 
+void MainWindow::on_frontButton_clicked()
+{
+    _ui->glDataView->ResetPosition();
+    _ui->glDataView->update();
+}
+
 void MainWindow::on_drawCageCB_toggled(bool checked)
 {
     _ui->glDataView->drawCage(checked);
+}
+
+void MainWindow::on_topButton_clicked()
+{
+    _ui->glDataView->ResetPosition();
+    _ui->glDataView->UpdateYRot(45.f);
+    _ui->glDataView->update();
+}
+
+void MainWindow::on_rightButton_clicked()
+{
+    _ui->glDataView->ResetPosition();
+    _ui->glDataView->UpdateXRot(45.f);
+    _ui->glDataView->update();
+}
+
+void MainWindow::on_backButton_clicked()
+{
+    _ui->glDataView->ResetPosition();
+    _ui->glDataView->UpdateXRot(90.f);
+    _ui->glDataView->update();
+}
+
+void MainWindow::on_bottomButton_clicked()
+{
+    _ui->glDataView->ResetPosition();
+    _ui->glDataView->UpdateYRot(-45.f);
+    _ui->glDataView->update();
+}
+
+void MainWindow::on_leftButton_clicked()
+{
+    _ui->glDataView->ResetPosition();
+    _ui->glDataView->UpdateXRot(-45.f);
+    _ui->glDataView->update();
 }

@@ -64,7 +64,7 @@ void PtCloudRenderer::drawGL(StateContext *cxt)
     glDisable(GL_DEPTH_TEST);
 }
 
-void PtCloudRenderer::cleanupGL(StateContext *cxt)
+void PtCloudRenderer::cleanupGL(StateContext * /*cxt*/)
 {
     glDeleteBuffers(1,&_ptBuff);
     glDeleteVertexArrays(1,&_ptVao);
@@ -101,7 +101,7 @@ std::string PtCloudRenderer::GetLabel() const
     return "Point Cloud";
 }
 
-void PtCloudRenderer::GeneratePts(StateContext * cxt,const float & hExt,const unsigned int & steps)
+void PtCloudRenderer::GeneratePts(StateContext * /*cxt*/,const float & hExt,const unsigned int & steps)
 {
     float coordStep = (hExt*2)/(steps-1.0);
     float texStep = 1/(steps-1.);
