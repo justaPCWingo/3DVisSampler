@@ -40,8 +40,8 @@ SOURCES += \
     renderers/FenceProbeRenderer.cpp \
     renderers/PtCloudPanel.cpp \
     renderers/PtCloudRenderer.cpp \
-    renderers/VolRayTracePanel.cpp \
-    renderers/VolRayTraceRenderer.cpp
+    renderers/VolRayTraceRenderer.cpp \
+    renderers/VolumeRenderPanel.cpp
 
 HEADERS += \
     Context.h \
@@ -56,15 +56,15 @@ HEADERS += \
     renderers/FenceProbeRenderer.h \
     renderers/PtCloudPanel.h \
     renderers/PtCloudRenderer.h \
-    renderers/VolRayTracePanel.h \
     renderers/VolRayTraceRenderer.h \
+    renderers/VolumeRenderPanel.h \
     renderers/renderers.h
 
 FORMS += \
     MainWindow.ui \
     renderers/FenceProbePanel.ui \
     renderers/PtCloudPanel.ui \
-    renderers/VolRayTracePanel.ui
+    renderers/VolumeRenderPanel.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -72,10 +72,10 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 DISTFILES += \
-    shaders/DVR.frag \
-    shaders/DVR.vert \
     shaders/DVR_dbg.frag \
     shaders/fence.vert \
     shaders/fill.frag \
     shaders/fill.vert \
+    shaders/raytraceDVR.frag \
+    shaders/raytraceDVR.vert \
     shaders/sample.frag

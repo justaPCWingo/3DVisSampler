@@ -62,6 +62,13 @@ QWidget *FenceProbeRenderer::GetPanel(QWidget *parent)
     return _panel;
 }
 
+std::string FenceProbeRenderer::GetDescription() const
+{
+    return "The Fence (or Plane) Probe is using cutting planes along the three "
+            "primary axes (X,Y,Z) which sample from the data volume where the "
+            "the two intersect.";
+}
+
 void FenceProbeRenderer::initGL(StateContext* cxt)
 {
     struct Vert

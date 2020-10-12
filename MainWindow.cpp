@@ -36,6 +36,7 @@ void MainWindow::on_renderCombo_currentIndexChanged(int index)
     _ui->viewPanelsStack->setCurrentIndex(index);
     _currentRenderer=index;
     _ui->glDataView->SetRenderer(_renderers[_currentRenderer]);
+    _ui->descriptLbl->setText(QString::fromStdString(_renderers[_currentRenderer]->GetDescription()));
 
 }
 
@@ -82,5 +83,11 @@ void MainWindow::on_leftButton_clicked()
 {
     _ui->glDataView->ResetPosition();
     _ui->glDataView->UpdateXRot(-45.f);
+    _ui->glDataView->update();
+}
+
+void MainWindow::on_modeCombo_currentIndexChanged(int index)
+{
+    _ui->glDataView->useLerp(index==0);
     _ui->glDataView->update();
 }

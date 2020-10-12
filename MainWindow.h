@@ -32,6 +32,8 @@ private slots:
 
     void on_leftButton_clicked();
 
+    void on_modeCombo_currentIndexChanged(int index);
+
 private:
     Ui::MainWindow *_ui;
 

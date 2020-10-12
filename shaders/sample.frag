@@ -104,6 +104,9 @@ void main(void)
 {
     if(!isOutline)
     {
+        if ( any(lessThan(fstu,vec3(0.))) || any(greaterThan(fstu,vec3(1.))))
+            discard;
+
         float temp=Lookup(fstu);
         if (temp<minVal || temp>maxVal)
             discard;

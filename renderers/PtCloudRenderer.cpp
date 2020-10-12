@@ -24,6 +24,14 @@ QWidget *PtCloudRenderer::GetPanel(QWidget* parent)
     return _panel;
 }
 
+std::string PtCloudRenderer::GetDescription() const
+{
+    return "A Point Cloud samples the data volume either at regular "
+           "intervals, which will produce the \"Cornrow Effect\"; "
+            "jittering (offsetting each point by small random offsets)"
+            "can alleviate this artifact while maintaining proper sampling";
+}
+
 void PtCloudRenderer::initGL(StateContext* cxt)
 {
     unsigned int ptExt = 80;

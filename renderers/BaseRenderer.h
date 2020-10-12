@@ -14,6 +14,7 @@ public:
     virtual ~BaseRenderer() {};
 
     virtual std::string GetLabel() const=0;
+    virtual std::string GetDescription() const=0;
     virtual QWidget* GetPanel(QWidget* parent)=0;
 
     virtual void initGL(StateContext * /*cxt*/) {_initialized=true;};

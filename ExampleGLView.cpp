@@ -46,6 +46,23 @@ void ExampleGLView::drawCage(const bool &d)
     }
 }
 
+bool ExampleGLView::useLerp() const
+{
+    //glBindTexture(GL_TEXTURE_3D,_cxt.dataTex);
+    GLint mode=0;
+    glBindTexture(GL_TEXTURE_3D,_cxt.dataTex);
+    glGetTexParameterIiv(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,&mode);
+    return GL_LINEAR==mode;
+}
+
+void ExampleGLView::useLerp(const bool &ul)
+{
+    GLint mode = ul ? GL_LINEAR : GL_NEAREST;
+    glBindTexture(GL_TEXTURE_3D,_cxt.dataTex);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, mode);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, mode);
+}
+
 void ExampleGLView::SetRenderer(BaseRenderer *rndr)
 {
     if (rndr != _activeRenderer)

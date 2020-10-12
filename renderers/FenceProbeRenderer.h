@@ -27,6 +27,7 @@ public:
 public:
     std::string GetLabel() const override;
     QWidget *GetPanel(QWidget *parent) override;
+    std::string GetDescription() const override;
     void initGL(StateContext* cxt) override;
     void drawGL(StateContext *cxt) override;
     void cleanupGL(StateContext *cxt) override;
@@ -42,6 +43,6 @@ protected:
     GLint _minLoc;
     GLint _maxLoc;
     GLint _outlineLoc;
-    // BaseRenderer interface
+
 };
 

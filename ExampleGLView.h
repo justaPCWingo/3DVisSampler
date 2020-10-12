@@ -15,6 +15,9 @@ public:
     bool drawCage() const;
     void drawCage(const bool & d);
 
+    bool useLerp() const;
+    void useLerp(const bool & ul);
+
     void SetRenderer(BaseRenderer* rndr);
 
     void UpdateXStep(const float & step);

@@ -11,6 +11,7 @@ public:
 
     std::string GetLabel() const override;
     QWidget *GetPanel(QWidget* parent) override;
+    std::string GetDescription() const override;
 
     void initGL(StateContext *cxt) override;
     void drawGL(StateContext *cxt) override;
