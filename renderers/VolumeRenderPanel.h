@@ -5,14 +5,14 @@
 namespace Ui {
 class VolumeRenderPanel;
 }
-class VolRayTraceRenderer;
+class VolumeRenderer;
 
 class VolumeRenderPanel : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit VolumeRenderPanel(VolRayTraceRenderer* rndr, QWidget *parent = nullptr);
+    explicit VolumeRenderPanel(VolumeRenderer* rndr, QWidget *parent = nullptr);
     ~VolumeRenderPanel();
 
 private slots:
@@ -28,6 +28,6 @@ private slots:
 private:
     Ui::VolumeRenderPanel *_ui;
 
-    VolRayTraceRenderer* _renderer;
+    VolumeRenderer* _renderer;
 };
 

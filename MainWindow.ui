@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>770</width>
-    <height>642</height>
+    <width>803</width>
+    <height>664</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -195,6 +195,9 @@
       </item>
       <item>
        <widget class="QLabel" name="descriptLbl">
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
         <property name="text">
          <string>TextLabel</string>
         </property>
@@ -231,8 +234,8 @@ Scrollwheel | Step in/out</string>
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>770</width>
-     <height>21</height>
+     <width>803</width>
+     <height>22</height>
     </rect>
    </property>
   </widget>

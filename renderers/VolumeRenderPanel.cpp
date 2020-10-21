@@ -2,7 +2,7 @@
 #include "ui_VolumeRenderPanel.h"
 #include "VolRayTraceRenderer.h"
 
-VolumeRenderPanel::VolumeRenderPanel(VolRayTraceRenderer* rndr,QWidget *parent)
+VolumeRenderPanel::VolumeRenderPanel(VolumeRenderer *rndr, QWidget *parent)
     :QWidget(parent)
     ,_ui(new Ui::VolumeRenderPanel)
     ,_renderer(rndr)

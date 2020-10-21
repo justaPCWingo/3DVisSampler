@@ -137,45 +137,5 @@ void main( )
 
     outColor = vec4(cstar,1.-astar);
 
-
-//    float temp=Lookup((fPos+hExts)/(2.*hExts));
-//        outColor=vec4(ColorForTemp(temp).xyz,1.);
-//        float temp;
-//        vec3 curr=fPos;	//first coord will always be on surface
-//        vec3 texRef;
-//        outColor=vec4(0.); //start with black, full transparency
-//        vec3 stepDir=normalize(fDir); //direction to step
-//        float sTrans=1.-sOpacity;	//amount to decrease transparency by with each valid color spot
-//        float depthInfluence=1.;	//measure of how much transparency remains
-
-//        //find texture space coord.
-//        texRef=(curr+vec3(1.))/2.;
-
-//        outColor = vec4(1.0,0.0,0.0,1.0);
-//        //only check if all coords are [0,1]
-//        if(all(lessThanEqual(texRef,vec3(1.))) && all(greaterThanEqual(texRef,vec3(0.))))
-//        {
-//            outColor = vec4(0.0,1.0,0.0,1.0);
-
-//                //look up temperature
-//                temp=Lookup(texRef);
-
-//                //only add value if temp is within range bounds
-//                if(temp>=sRange[0] && temp<=sRange[1])
-//                {
-//                    outColor = vec4(0.0,0.0,1.0,1.0);
-
-//                }
-//        }
-
-
-
-//        //apply depth
-//        if(useFog) //linear fog
-//        {
-//                float fog = smoothstep(fogStart,fogEnd,fFogz) * (1.0-fogDensity);
-//                outColor=mix(outColor,fogColor,fog);
-//        }
-
 }
 

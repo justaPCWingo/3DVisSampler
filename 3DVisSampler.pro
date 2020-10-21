@@ -41,7 +41,9 @@ SOURCES += \
     renderers/PtCloudPanel.cpp \
     renderers/PtCloudRenderer.cpp \
     renderers/VolRayTraceRenderer.cpp \
-    renderers/VolumeRenderPanel.cpp
+    renderers/VolSliceRenderer.cpp \
+    renderers/VolumeRenderPanel.cpp \
+    renderers/VolumeRenderer.cpp
 
 HEADERS += \
     Context.h \
@@ -57,7 +59,9 @@ HEADERS += \
     renderers/PtCloudPanel.h \
     renderers/PtCloudRenderer.h \
     renderers/VolRayTraceRenderer.h \
+    renderers/VolSliceRenderer.h \
     renderers/VolumeRenderPanel.h \
+    renderers/VolumeRenderer.h \
     renderers/renderers.h
 
 FORMS += \
@@ -78,4 +82,6 @@ DISTFILES += \
     shaders/fill.vert \
     shaders/raytraceDVR.frag \
     shaders/raytraceDVR.vert \
-    shaders/sample.frag
+    shaders/sample.frag \
+    shaders/sliceDVR.frag \
+    shaders/sliceDVR.vert
