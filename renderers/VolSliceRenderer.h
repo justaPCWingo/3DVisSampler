@@ -15,6 +15,8 @@ public:
     void initGL(StateContext *cxt) override;
     void drawGL(StateContext *cxt) override;
 
+    void SetSampleSteps(unsigned int stepCount) override;
+
 private:
 
     struct LocVert

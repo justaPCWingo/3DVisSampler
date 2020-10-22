@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>803</width>
-    <height>664</height>
+    <width>703</width>
+    <height>646</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -26,13 +26,13 @@
    <string>Volume Sampling Showcase</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="horizontalLayout_3">
+   <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,0">
     <item>
-     <layout class="QVBoxLayout" name="verticalLayout_3">
+     <layout class="QVBoxLayout" name="verticalLayout_3" stretch="1,0">
       <item>
        <widget class="ExampleGLView" name="glDataView">
         <property name="sizePolicy">
-         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+         <sizepolicy hsizetype="MinimumExpanding" vsizetype="MinimumExpanding">
           <horstretch>0</horstretch>
           <verstretch>0</verstretch>
          </sizepolicy>
@@ -49,8 +49,17 @@
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
          <widget class="QGroupBox" name="groupBox">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
           <property name="title">
            <string>Reset Position</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
           </property>
           <layout class="QGridLayout" name="gridLayout">
            <property name="leftMargin">
@@ -201,6 +210,9 @@
         <property name="text">
          <string>TextLabel</string>
         </property>
+        <property name="textFormat">
+         <enum>Qt::MarkdownText</enum>
+        </property>
         <property name="wordWrap">
          <bool>true</bool>
         </property>
@@ -215,13 +227,16 @@
          <string>### Mouse Controls
 
 Action         | Scene Movement
---------------|--------------
-Left-drag    |  Rotate 
-Right-drag  | Pan
-Scrollwheel | Step in/out</string>
+--------------|:------------:
+Left-drag    |   Rotate 
+Right-drag  |   Pan
+Scrollwheel |   Step in/out</string>
         </property>
         <property name="textFormat">
          <enum>Qt::MarkdownText</enum>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
         </property>
        </widget>
       </item>
@@ -234,8 +249,8 @@ Scrollwheel | Step in/out</string>
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>803</width>
-     <height>22</height>
+     <width>703</width>
+     <height>21</height>
     </rect>
    </property>
   </widget>

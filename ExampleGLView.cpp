@@ -177,7 +177,7 @@ void ExampleGLView::initializeGL()
 
 void ExampleGLView::resizeGL(int w, int h)
 {
-    _cxt.projMat = glm::perspective(100.f,static_cast<float>(h)/static_cast<float>(w),0.001f,1000.0f);
+    _cxt.projMat = glm::perspective(100.f,static_cast<float>(w)/static_cast<float>(h),0.001f,1000.0f);
 }
 
 void ExampleGLView::paintGL()

@@ -36,14 +36,6 @@ void VolumeRenderer::SetMaxValue(float value)
 
 }
 
-void VolumeRenderer::SetSampleSteps(unsigned int stepCount)
-{
-    glUseProgram(_dvrProg);
-    glUniform1i(_stepLoc,stepCount);
-    glUseProgram(0);
-    _glView->update();
-}
-
 void VolumeRenderer::SetOpacity(float opac)
 {
     glUseProgram(_dvrProg);

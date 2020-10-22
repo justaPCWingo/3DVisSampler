@@ -15,6 +15,8 @@ public:
     void drawGL(StateContext *cxt) override;
     //void cleanupGL(StateContext *cxt) override;
 
+    void SetSampleSteps(unsigned int stepCount) override;
+
 
 protected:
 

@@ -1,4 +1,5 @@
 #include "VolSliceRenderer.h"
+#include "../ExampleGLView.h"
 
 const unsigned int VolSliceRenderer::MAX_PLANE_COUNT = 1000;
 const float VolSliceRenderer::DIAGONAL_HEXT = sqrt(3.f);
@@ -40,7 +41,8 @@ std::string VolSliceRenderer::GetDescription() const
             "instead of a surface. This approach uses a series of planes facing the camera, "
             "rendered from back to front, which samples the volume with each pass. The more "
             "planes, the finer the sampling detail. Each plane is two triangles, and a GPU can "
-            "render millions of triangles in the blink of an eye, so the detail can be quite fine.";
+            "render millions of triangles in the blink of an eye, so the detail can be quite fine."
+            "\n\n**NOTE:** Sample Count widget does not work correctly for this example; will be fixed in the future";
 }
 
 void VolSliceRenderer::initGL(StateContext *cxt)
@@ -69,11 +71,25 @@ void VolSliceRenderer::initGL(StateContext *cxt)
     BaseRenderer::initGL(cxt);
 }
 
+void VolSliceRenderer::SetSampleSteps(unsigned int stepCount)
+{
+    if(_planeCount!=stepCount)
+    {
+        _planeCount = stepCount;
+        glBindVertexArray(_vao);
+        RegenerateSlices();
+        glBindVertexArray(0);
+        _glView->update();
+    }
+}
+
 void VolSliceRenderer::drawGL(StateContext *cxt)
 {
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
 
     glEnable(GL_BLEND);
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
 
     glm::mat4 rotMat = glm::inverse(cxt->mdlMat);
     rotMat[3]=glm::vec4(0.,0.,0.,1.);
@@ -100,7 +116,10 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
 
 
     glDrawArrays(GL_TRIANGLES,0,_planeCount*6);
+
     glDisable(GL_BLEND);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_DEPTH_TEST);
 }
 
 void VolSliceRenderer::RegenerateSlices()

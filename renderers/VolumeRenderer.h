@@ -11,7 +11,7 @@ public:
 
     void SetMinValue(float value);
     void SetMaxValue(float value);
-    void SetSampleSteps(unsigned int stepCount);
+    virtual void SetSampleSteps(unsigned int stepCount) {};
     void SetOpacity(float opac);
     void SetUseOmitOpacity(bool use);
     QWidget *GetPanel(QWidget *parent) override;

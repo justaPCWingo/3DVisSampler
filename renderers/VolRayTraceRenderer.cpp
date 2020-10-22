@@ -54,6 +54,14 @@ void VolRayTraceRenderer::drawGL(StateContext *cxt)
     glDisable(GL_DEPTH_TEST);
 }
 
+void VolRayTraceRenderer::SetSampleSteps(unsigned int stepCount)
+{
+    glUseProgram(_dvrProg);
+    glUniform1i(_stepLoc,stepCount);
+    glUseProgram(0);
+    _glView->update();
+}
+
 //void VolRayTraceRenderer::cleanupGL(StateContext *cxt)
 //{
 //}
