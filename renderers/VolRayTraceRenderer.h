@@ -20,5 +20,8 @@ public:
 
 protected:
 
+    GLint _mvLoc;
+    GLint _invmvLoc;
+
 };
 

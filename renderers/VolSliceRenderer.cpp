@@ -55,7 +55,7 @@ void VolSliceRenderer::initGL(StateContext *cxt)
     _vUpLoc=glGetUniformLocation(_dvrProg,"vUp");
     _vRightLoc=glGetUniformLocation(_dvrProg,"vRight");
     _vpLoc = glGetUniformLocation(_dvrProg,"vpMat");
-    _rotMatLoc=glGetUniformLocation(_dvrProg,"rotMat");
+    _rotMatLoc=glGetUniformLocation(_dvrProg,"invRotMat");
 
     glGenVertexArrays(1,&_vao);
     glGenBuffers(1,&_buff);
@@ -88,16 +88,19 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
     glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
 
     glEnable(GL_BLEND);
+
+    // Set depth mask as read-only so cage is properly overlain, but rendering still works
+    // since this method requires rendering planes back-to-front
+    // If need be, we can manually fill in depth values based on final depth value, without
+    // using depth for self-rendering.
+
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
 
     glm::mat4 rotMat = glm::inverse(cxt->mdlMat);
+    //Remove potential translations, keeping scaling and rotating
     rotMat[3]=glm::vec4(0.,0.,0.,1.);
-    glm::mat4 mvMat = cxt->viewMat*mvMat;
-    glm::mat4 transMat;
-    transMat[3]=cxt->mdlMat[3];
-    glm::mat4 mvpMat = cxt->projMat * cxt->viewMat;
-    glm::mat4 invMVMat = glm::inverse(mvMat);
+    glm::mat4 vpMat = cxt->projMat * cxt->viewMat;
 
     glm::vec3 vRight(cxt->viewMat[0][0],cxt->viewMat[1][0],cxt->viewMat[2][0]);
     glm::vec3 vUp(cxt->viewMat[0][1],cxt->viewMat[1][1],cxt->viewMat[2][1]);
@@ -105,10 +108,8 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
 
     glBindVertexArray(_vao);
     glUseProgram(_dvrProg);
-    //glUniformMatrix4fv(_mvpLoc,1,GL_FALSE,glm::value_ptr(cxt->projMat*cxt->viewMat*transMat));
     glUniformMatrix4fv(_mvpLoc,1,GL_FALSE,glm::value_ptr(cxt->mvpMat));
-    glUniformMatrix4fv(_vpLoc,1,GL_FALSE,glm::value_ptr(mvpMat));
-    glUniformMatrix4fv(_invmvLoc,1,GL_FALSE,glm::value_ptr(invMVMat));
+    glUniformMatrix4fv(_vpLoc,1,GL_FALSE,glm::value_ptr(vpMat));
     glUniformMatrix4fv(_rotMatLoc,1,GL_FALSE,glm::value_ptr(rotMat));
 
     glUniform3fv(_vUpLoc,1,glm::value_ptr(vUp));

@@ -8,8 +8,6 @@ VolumeRenderer::VolumeRenderer(ExampleGLView* glView)
     ,_panel(nullptr)
     ,_dvrProg(0)
     ,_mvpLoc(-1)
-    ,_mvLoc(-1)
-    ,_invmvLoc(-1)
     ,_minLoc(-1)
     ,_maxLoc(-1)
     ,_stepLoc(-1)
@@ -64,8 +62,6 @@ void VolumeRenderer::LoadShaderLocations()
     GLuint loc_vol = glGetUniformLocation(_dvrProg,"volData");
     glUniform1i(loc_vol,0);
     _mvpLoc = glGetUniformLocation(_dvrProg,"mvpMat");
-    _mvLoc = glGetUniformLocation(_dvrProg,"mvMat");
-    _invmvLoc = glGetUniformLocation(_dvrProg,"invMVMat");
     _minLoc = glGetUniformLocation(_dvrProg,"minVal");
     _maxLoc = glGetUniformLocation(_dvrProg,"maxVal");
     _stepLoc = glGetUniformLocation(_dvrProg,"numSteps");

@@ -23,8 +23,6 @@ protected:
     VolumeRenderPanel* _panel;
     GLuint _dvrProg;
     GLint _mvpLoc;
-    GLint _mvLoc;
-    GLint _invmvLoc;
     GLint _minLoc;
     GLint _maxLoc;
     GLint _stepLoc;

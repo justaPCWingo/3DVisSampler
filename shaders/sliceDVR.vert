@@ -8,22 +8,21 @@ const float SQRT_3 = 1.73205;
 out vec3 fPos;
 
 uniform mat4 vpMat;
-uniform mat4 rotMat;
+uniform mat4 invRotMat;
 
 uniform vec3 vUp;
 uniform vec3 vRight;
 
 void main()
 {
-        vec3 stp;
+    vec3 stp;
 
-    //assume perspective projection, but ortho is easy to add
-        //grab pos.
-        fPos=((rotMat*pos).xyz+1.)/2.; //normalize vertex space
+    //grab pos.
+    //normalize vertex space, and only include rotation into textureSpace
+    fPos=((invRotMat*pos).xyz+1.)/2.;
 
-        gl_Position=vpMat*vec4((vec3(0.,0.,pos.z)//-offs.z)
-                          +vRight*pos.x
-                          +vUp*pos.y),1.);
-        //gl_Position.z-=offs.z;
-        //gl_Position=mvpMat*pos;
+    gl_Position=vpMat*vec4((vec3(0.,0.,pos.z)
+                            +vRight*pos.x
+                            +vUp*pos.y),1.);
+
 }

@@ -1,7 +1,6 @@
 #version 450
 
 in vec3 fPos;
-in vec3 fDir;
 
 
 uniform float minVal = 0.;
@@ -9,7 +8,6 @@ uniform float maxVal = 1.;
 uniform float sOpacity = 1.;
 uniform sampler3D volData;
 
-uniform int numSteps=100;
 uniform bool useOmitOpacity=false;
 
 out vec4 outColor;
@@ -106,10 +104,9 @@ void main( )
 {
     float temp=0.;
     float opac=sOpacity;
+
     if ( any(lessThan(fPos,vec3(0.))) || any(greaterThan(fPos,vec3(1.))))
-    {
-            discard;
-    }
+        discard;
     else
     {
         temp = Lookup(fPos);
@@ -124,6 +121,5 @@ void main( )
     }
     outColor = ColorForTemp(temp);
     outColor.a=opac;
-//    outColor=vec4(0.,0.,1.,.1);
 }
 

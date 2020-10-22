@@ -4,6 +4,8 @@
 
 VolRayTraceRenderer::VolRayTraceRenderer(ExampleGLView* glView)
     :VolumeRenderer(glView)
+    ,_mvLoc(-1)
+    ,_invmvLoc(-1)
 {
 
 }
@@ -28,6 +30,8 @@ void VolRayTraceRenderer::initGL(StateContext *cxt)
     if (!_dvrProg)
         _dvrProg = cxt->sMgr.LoadShaderProgramSet("raytraceDVR");
     LoadShaderLocations();
+    _mvLoc = glGetUniformLocation(_dvrProg,"mvMat");
+    _invmvLoc = glGetUniformLocation(_dvrProg,"invMVMat");
 
     BaseRenderer::initGL(cxt);
 }
