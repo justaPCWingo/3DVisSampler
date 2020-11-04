@@ -6,18 +6,35 @@
 const float SampleSet::TEMPMIN=0.;
 const float SampleSet::TEMPMAX=170.;
 
-SampleSet::SampleSet()
-    :_cubeDim(32)
+SampleSet::SampleSet(const float valMin, const float valMax)
+    :_valMin(valMin)
+    ,_valMax(valMax)
+    ,_cubeDim(32)
 {
 
 }
 
-SampleSet::SampleSet(std::initializer_list<glm::vec4> ilst)
-    :SampleSet()
+SampleSet::SampleSet(const float valMin, const float valMax,std::initializer_list<glm::vec4> ilst)
+    :SampleSet(valMin,valMax)
 {
     for(const glm::vec4 & v : ilst)
     {
         _centers.push_back(v);
+    }
+}
+
+SampleSet::SampleSet(std::istream &inData)
+    :SampleSet(0.,0.)
+{
+    float x,y,z,t;
+
+    inData>>_valMin;
+    inData>>_valMax;
+
+    while(inData.good())
+    {
+        inData>>x>>y>>z>>t;
+        _centers.push_back(glm::vec4(x,y,z,t));
     }
 }
 
@@ -92,16 +109,17 @@ unsigned int SampleSet::GetCubeDim() const
 
 glm::vec2 SampleSet::GetValueRange() const
 {
-    float minval = std::numeric_limits<float>::max();
-    float maxval = std::numeric_limits<float>::min();
+//    float minval = std::numeric_limits<float>::max();
+//    float maxval = std::numeric_limits<float>::min();
 
-    for (auto & center: _centers)
-    {
-        minval = std::min(minval,center.a);
-        maxval = std::max(maxval,center.a);
-    }
+//    for (auto & center: _centers)
+//    {
+//        minval = std::min(minval,center.a);
+//        maxval = std::max(maxval,center.a);
+//    }
 
-    return glm::vec2(minval,maxval);
+//    return glm::vec2(minval,maxval);
+    return glm::vec2(_valMin,_valMax);
 }
 
 float SampleSet::GetStepIncrement() const
@@ -123,8 +141,8 @@ float SampleSet::Temperature( const float x, const float y, const float z )
         t += center.a * exp( -5.f*rsqd );
     }
 
-    if( t > TEMPMAX )
-        t = TEMPMAX;
+    if( t > _valMax )
+        t = _valMax;
 
     return t;
 }

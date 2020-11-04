@@ -3,6 +3,7 @@
 #include "SampleSet.h"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
+#include <fstream>
 
 using namespace glm;
 
@@ -159,10 +160,10 @@ void ExampleGLView::initializeGL()
     _cxt.fMvpLoc = _cxt.sMgr.GetUniformLocation(_cxt.fillProg,"mvpMat");
     _cxt.fColorLoc = _cxt.sMgr.GetUniformLocation(_cxt.fillProg,"fillColor");
 
-    SampleSet data=SampleSet{{	 1.00f,	 0.00f,	 0.00f,	 90.00f	},
-                             {	-1.00f,	 0.30f,	 0.00f,	120.00f	},
-                             {	 0.00f,	 1.00f,	 0.00f,	120.00f	},
-                             {	 0.00f,	 0.40f,	 1.00f,	170.00f	},};
+    std::fstream inFile("dummyData.txt");
+    SampleSet data=SampleSet(inFile);
+    inFile.close();
+
     const unsigned int NDIM = 32;
     data.SetCubeDim(NDIM);
     _cxt.dataTex = LoadSampleSet(data);
