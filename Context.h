@@ -31,7 +31,9 @@ struct StateContext
 
     GLuint vao[VAO_COUNT]={0};
     GLuint buffs[BUFF_COUNT]={0};
-    GLuint dataTex=0;
+    //GLuint dataTex=0;
+    std::vector<GLuint> dataTexes = std::vector<GLuint>(8,0);
+    glm::vec3 dataThresholds = glm::vec3(1.);
 
     glm::mat4 projMat = IDENTITY;
     glm::mat4 viewMat= IDENTITY;

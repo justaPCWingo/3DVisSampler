@@ -10,6 +10,9 @@ uniform sampler3D volData;
 
 uniform bool useOmitOpacity=false;
 
+uniform vec3 texThresh=vec3(1.,1.,1.);
+uniform sampler3D volDatas[8];
+
 out vec4 outColor;
 
 vec3
@@ -96,9 +99,30 @@ vec4 ColorForTemp(float temp)
 float Lookup(vec3 inVec)
 {
         //output temp seems to have its intensity halved; not sure why
-        return texture(volData,inVec).r;
+        return texture(volDatas[0],inVec).r;
 }
 
+float LookupSub(vec3 inVec)
+{
+   int texInd = 0;
+   vec3 lBound=vec3(0);
+   vec3 uBound = texThresh;
+
+   int indShift=1;
+   for (int i = 0; i<3; ++i,indShift*=2)
+   {
+       if (inVec[i] > texThresh[i])
+       {
+           texInd+=indShift;
+           lBound[i] = uBound[i];
+           uBound[i] = 1.;
+       }
+   }
+
+    vec3 adjStu=(inVec-lBound)/(uBound-lBound);
+
+    return texture(volDatas[texInd],adjStu).r;
+}
 
 void main( )
 {
@@ -109,7 +133,7 @@ void main( )
         discard;
     else
     {
-        temp = Lookup(fPos);
+        temp = LookupSub(fPos);
         if (useOmitOpacity)
         {
            if (temp>=minVal && temp<=maxVal)

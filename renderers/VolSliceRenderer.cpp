@@ -108,6 +108,7 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
 
     glBindVertexArray(_vao);
     glUseProgram(_dvrProg);
+    glUniform3fv(_threshLoc,1,glm::value_ptr(cxt->dataThresholds));
     glUniformMatrix4fv(_mvpLoc,1,GL_FALSE,glm::value_ptr(cxt->mvpMat));
     glUniformMatrix4fv(_vpLoc,1,GL_FALSE,glm::value_ptr(vpMat));
     glUniformMatrix4fv(_rotMatLoc,1,GL_FALSE,glm::value_ptr(rotMat));
@@ -133,6 +134,7 @@ void VolSliceRenderer::RegenerateSlices()
 
     unsigned index=0;
     float  offs;
+    //for(offs = DIAGONAL_HEXT; offs >= -DIAGONAL_HEXT; offs-=stepsize)
     for(offs = -DIAGONAL_HEXT; offs <= DIAGONAL_HEXT; offs+=stepsize)
     {
         BuildSlice(&buff[index],offs);

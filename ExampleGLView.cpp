@@ -51,7 +51,7 @@ bool ExampleGLView::useLerp() const
 {
     //glBindTexture(GL_TEXTURE_3D,_cxt.dataTex);
     GLint mode=0;
-    glBindTexture(GL_TEXTURE_3D,_cxt.dataTex);
+    glBindTexture(GL_TEXTURE_3D,_cxt.dataTexes[0]);
     glGetTexParameterIiv(GL_TEXTURE_3D,GL_TEXTURE_MIN_FILTER,&mode);
     return GL_LINEAR==mode;
 }
@@ -59,9 +59,12 @@ bool ExampleGLView::useLerp() const
 void ExampleGLView::useLerp(const bool &ul)
 {
     GLint mode = ul ? GL_LINEAR : GL_NEAREST;
-    glBindTexture(GL_TEXTURE_3D,_cxt.dataTex);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, mode);
-    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, mode);
+    for (int i=0; i<8; ++i)
+    {
+        glBindTexture(GL_TEXTURE_3D,_cxt.dataTexes[i]);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, mode);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, mode);
+    }
 }
 
 void ExampleGLView::SetRenderer(BaseRenderer *rndr)
@@ -164,10 +167,20 @@ void ExampleGLView::initializeGL()
     SampleSet data=SampleSet(inFile);
     inFile.close();
 
-    const unsigned int NDIM = 32;
+    const unsigned int NDIM = 128;
     data.SetCubeDim(NDIM);
-    _cxt.dataTex = LoadSampleSet(data);
 
+//#define USE_DATA_CHUNKING
+#ifndef USE_DATA_CHUNKING
+    _cxt.dataTexes[0] = LoadSampleSet(data);
+#else
+    glm::ivec3 bisectFoci =glm::ivec3(64,64,64);
+    Octifier octer(&data,bisectFoci);
+    //normalized offset
+    _cxt.dataThresholds = static_cast<glm::vec3>(bisectFoci) / static_cast<float>(NDIM);
+
+    _cxt.dataTexes = LoadSampleOctet(octer,GL_TEXTURE0);
+#endif
 
     ResetPosition();
 
@@ -204,6 +217,7 @@ void ExampleGLView::closeEvent(QCloseEvent *event)
 
     glDeleteBuffers(BUFF_COUNT,_cxt.buffs);
     glDeleteVertexArrays(VAO_COUNT,_cxt.vao);
+    glDeleteTextures(_cxt.dataTexes.size(),_cxt.dataTexes.data());
     _cxt.sMgr.DeleteAllPrograms();
 
     QOpenGLWidget::closeEvent(event);
@@ -369,4 +383,28 @@ GLuint ExampleGLView::LoadSampleSet(SampleSet & samples)
     delete[] buff;
     return ret;
 
+}
+
+std::vector<GLuint> ExampleGLView::LoadSampleOctet(Octifier & sampleGen,GLuint baseTexture)
+{
+    std::vector<GLuint> tIds(8,0);
+
+    glGenTextures(tIds.size(),tIds.data());
+    glm::ivec3 counts;
+    for(GLuint i =0; i<tIds.size();++i)
+    {
+        glBindTexture(GL_TEXTURE_3D,tIds[i]);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        glActiveTexture(baseTexture+i);
+        float* buff = sampleGen(&counts);
+        glTexImage3D(GL_TEXTURE_3D,0,GL_RED,counts.x,counts.y,counts.z,0,GL_RED,GL_FLOAT,buff);
+        delete[] buff;
+    }
+
+    return tIds;
 }

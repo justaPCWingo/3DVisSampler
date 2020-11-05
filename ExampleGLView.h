@@ -42,6 +42,7 @@ protected:
 
     void DrawCage();
     GLuint LoadSampleSet(SampleSet & samples);
+    std::vector<GLuint> LoadSampleOctet(Octifier & sampleGen,GLuint baseTexture);
 
     void UpdateStep(const glm::vec3 &step);
     void RelativeMdlRot(const glm::quat & axis);

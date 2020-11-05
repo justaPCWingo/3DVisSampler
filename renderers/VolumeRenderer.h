@@ -28,5 +28,6 @@ protected:
     GLint _stepLoc;
     GLint _opacLoc;
     GLint _omitOpacLoc;
+    GLint _threshLoc;
 };
 

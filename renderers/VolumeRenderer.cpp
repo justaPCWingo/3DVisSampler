@@ -59,13 +59,15 @@ QWidget *VolumeRenderer::GetPanel(QWidget *parent)
 void VolumeRenderer::LoadShaderLocations()
 {
     glUseProgram(_dvrProg);
-    GLuint loc_vol = glGetUniformLocation(_dvrProg,"volData");
-    glUniform1i(loc_vol,0);
+    GLuint loc_vol = glGetUniformLocation(_dvrProg,"volDatas");
+    GLuint texes[8] = {GL_TEXTURE0,GL_TEXTURE1,GL_TEXTURE2,GL_TEXTURE3,GL_TEXTURE4,GL_TEXTURE5,GL_TEXTURE6,GL_TEXTURE7};
+    glUniform1uiv(loc_vol,10,texes);
     _mvpLoc = glGetUniformLocation(_dvrProg,"mvpMat");
     _minLoc = glGetUniformLocation(_dvrProg,"minVal");
     _maxLoc = glGetUniformLocation(_dvrProg,"maxVal");
     _stepLoc = glGetUniformLocation(_dvrProg,"numSteps");
     _opacLoc = glGetUniformLocation(_dvrProg,"sOpacity");
     _omitOpacLoc = glGetUniformLocation(_dvrProg,"useOmitOpacity");
+    _threshLoc = glGetUniformLocation(_dvrProg,"texThresh");
     glUseProgram(0);
 }

@@ -144,7 +144,7 @@ void FenceProbeRenderer::drawGL(StateContext *cxt)
     glUniformMatrix4fv(_mvpLoc,1,GL_FALSE,glm::value_ptr(cxt->mvpMat));
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_3D,cxt->dataTex);
+    glBindTexture(GL_TEXTURE_3D,cxt->dataTexes[0]);
     glUniform1i(_outlineLoc,0);
     glDrawElements(GL_TRIANGLE_FAN,15,GL_UNSIGNED_INT,0);
     glUniform1i(_outlineLoc,1);

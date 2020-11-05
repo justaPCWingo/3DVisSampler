@@ -66,7 +66,7 @@ void PtCloudRenderer::drawGL(StateContext *cxt)
     //glUniform1i(glGetUniformLocation(cxt.fillProg,"flatColor"),0);
 
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_3D,cxt->dataTex);
+    glBindTexture(GL_TEXTURE_3D,cxt->dataTexes[0]);
     glDrawArrays(GL_POINTS,0,_ptSampleCount);
 
     glDisable(GL_DEPTH_TEST);

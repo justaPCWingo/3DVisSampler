@@ -14,6 +14,7 @@ public:
     void Add(const glm::vec3 & position, const float & temperature);
 
     float* GenerateData(const bool normalize = false);
+    float* GenerateData(const glm::ivec2 &xRange, const glm::ivec2 &yRange, const glm::ivec2 &zRange, const bool normalize = false);
 
     void SetCubeDim(const unsigned int & cubeDim);
     unsigned int GetCubeDim() const;
@@ -34,3 +35,25 @@ private:
     float Temperature( const float x, const float y, const float z );
 };
 
+class Octifier
+{
+public:
+    Octifier(SampleSet* sampler,glm::ivec3 centerInd,const bool normalize=false);
+
+    float *operator()(glm::ivec3* counts = nullptr);
+
+private:
+
+    struct SubRange
+    {
+        glm::vec2 xRange;
+        glm::vec2 yRange;
+        glm::vec2 zRange;
+    };
+
+    SampleSet* _sampler;
+    bool _normalize;
+
+    SubRange _ranges[8];
+    unsigned int _nextInd;
+};
