@@ -133,7 +133,8 @@ void main( )
         discard;
     else
     {
-        temp = LookupSub(fPos);
+        //temp = LookupSub(fPos);
+        temp = Lookup(fPos);
         if (useOmitOpacity)
         {
            if (temp>=minVal && temp<=maxVal)

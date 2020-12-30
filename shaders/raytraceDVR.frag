@@ -1,16 +1,31 @@
 #version 450
 
-in vec3 fPos;
-in vec3 fDir;
+//in vec3 fPos;
+//in vec3 fDir;
 
+
+//uniform float minVal = 0.;
+//uniform float maxVal = 1.;
+//uniform float sOpacity = 1.;
+
+//uniform sampler3D volData;
+
+//uniform int numSteps=100;
+//uniform bool useOmitOpacity=false;
+
+//out vec4 outColor;
 
 uniform float minVal = 0.;
 uniform float maxVal = 1.;
 uniform float sOpacity = 1.;
-uniform sampler3D volData;
 
-uniform int numSteps=100;
+uniform sampler3D volData;
+uniform sampler2D frontTex;
+uniform sampler2D backTex;
+
+uniform float stepSize=0.001;
 uniform bool useOmitOpacity=false;
+uniform vec2 screenSize;
 
 out vec4 outColor;
 
@@ -102,18 +117,18 @@ float Lookup(vec3 inVec)
 }
 
 
-void main( )
+void main()
 {
+    vec2 pxLoc = gl_FragCoord.xy / screenSize;
+    vec3 pos = texture(frontTex,pxLoc).xyz;
+    vec3 finish = texture(backTex,pxLoc).xyz;
+    vec3 step = normalize(finish-pos)*stepSize;
+
     float astar=1.;
     vec3 cstar = vec3(0.);
-    vec3 pos = fPos;
 
-    int i=0;
-    for (; i< numSteps; pos+=fDir,++i)
+    for (; all(greaterThanEqual(pos,vec3(0.))) && all(lessThanEqual(pos,vec3(1.))); pos+=step)
     {
-        if ( any(lessThan(pos,vec3(0.))) || any(greaterThan(pos,vec3(1.))))
-            continue;
-
         float temp=Lookup(pos);
         float alpha = sOpacity;
         if (!useOmitOpacity)
@@ -134,8 +149,44 @@ void main( )
         if (astar==0.)
             break;
     }
-
     outColor = vec4(cstar,1.-astar);
 
 }
+
+//void main( )
+//{
+//    float astar=1.;
+//    vec3 cstar = vec3(0.);
+//    vec3 pos = fPos;
+
+//    int i=0;
+//    for (; i< numSteps; pos+=fDir,++i)
+//    {
+//        if ( any(lessThan(pos,vec3(0.))) || any(greaterThan(pos,vec3(1.))))
+//            continue;
+
+//        float temp=Lookup(pos);
+//        float alpha = sOpacity;
+//        if (!useOmitOpacity)
+//        {
+//            if (temp<minVal || temp>maxVal)
+//                alpha=0.;
+//        }
+//        else
+//        {
+//            if (temp>=minVal && temp<=maxVal)
+//                alpha=1.;
+//        }
+//        vec3 rgb = ColorForTemp(temp).xyz;
+
+//        cstar+=astar*alpha*rgb;
+//        astar*=(1.-alpha);
+
+//        if (astar==0.)
+//            break;
+//    }
+
+//    outColor = vec4(cstar,1.-astar);
+
+//}
 

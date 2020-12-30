@@ -21,6 +21,7 @@ public:
     virtual void drawGL(StateContext * cxt)=0;
     virtual void cleanupGL(StateContext * /*cxt*/) {};
 
+    virtual void resizeGL(StateContext * /*cxt*/) {};
 
     bool initialized() const;
 

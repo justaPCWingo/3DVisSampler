@@ -4,6 +4,8 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++11
 
+# DEFINES+= USE_DATA_CHUNKING
+
 linux|unix|macx:LIBS += \
     -lGLEW \
     -lpthread \
@@ -80,6 +82,8 @@ DISTFILES += \
     shaders/fence.vert \
     shaders/fill.frag \
     shaders/fill.vert \
+    shaders/raytraceBF.frag \
+    shaders/raytraceBF.vert \
     shaders/raytraceDVR.frag \
     shaders/raytraceDVR.vert \
     shaders/sample.frag \

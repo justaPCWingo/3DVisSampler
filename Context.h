@@ -51,6 +51,8 @@ struct StateContext
     GLuint fillProg = 0;
     GLuint fMvpLoc = 0;
     GLuint fColorLoc = 0;
+    GLuint pxWidth=0;
+    GLuint pxHeight=0;
 
     void UpdateMVP() {mvpMat = projMat * viewMat * mdlMat;}
 };

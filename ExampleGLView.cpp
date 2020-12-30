@@ -170,7 +170,6 @@ void ExampleGLView::initializeGL()
     const unsigned int NDIM = 128;
     data.SetCubeDim(NDIM);
 
-//#define USE_DATA_CHUNKING
 #ifndef USE_DATA_CHUNKING
     _cxt.dataTexes[0] = LoadSampleSet(data);
 #else
@@ -192,6 +191,10 @@ void ExampleGLView::initializeGL()
 void ExampleGLView::resizeGL(int w, int h)
 {
     _cxt.projMat = glm::perspective(100.f,static_cast<float>(w)/static_cast<float>(h),0.001f,1000.0f);
+    _cxt.pxWidth = static_cast<GLuint>(w);
+    _cxt.pxHeight = static_cast<GLuint>(h);
+    if(_activeRenderer && _activeRenderer->initialized())
+        _activeRenderer->resizeGL(&_cxt);
 }
 
 void ExampleGLView::paintGL()
@@ -283,21 +286,21 @@ void ExampleGLView::CameraMdlRot(const glm::quat & axis)
 
 void ExampleGLView::UpdateXRot(float deg)
 {
-    float rad = glm::radians(deg);
+    float rad = glm::radians(fmod(deg,360.f));
     glm::quat rot(cosf(rad),0.f,sinf(rad),0.f);
     CameraMdlRot(rot);
 }
 
 void ExampleGLView::UpdateYRot(float deg)
 {
-    float rad = glm::radians(deg);
+    float rad = glm::radians(fmod(deg,360.f));
     glm::quat rot(cosf(rad),sinf(rad),0.f,0.f);
     CameraMdlRot(rot);
 }
 
 void ExampleGLView::UpdateZRot(float deg)
 {
-    float rad = glm::radians(deg);
+    float rad = glm::radians(fmod(deg,360.f));
     glm::quat rot(cosf(rad),0.f,0.f,sinf(rad));
     CameraMdlRot(rot);
 }

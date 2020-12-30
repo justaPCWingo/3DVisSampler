@@ -69,6 +69,14 @@ void VolSliceRenderer::initGL(StateContext *cxt)
     glBufferData(GL_ARRAY_BUFFER,sizeof(LocVert)*MAX_PLANE_COUNT*6,0,GL_DYNAMIC_DRAW);
     RegenerateSlices();
     BaseRenderer::initGL(cxt);
+
+#ifdef USE_DATA_CHUNKING
+    for(GLuint i=0;i<cxt->dataTexes.size();++i)
+    {
+        glActiveTexture(GL_TEXTURE0+i);
+        glBindTexture(GL_TEXTURE0+i,cxt->dataTexes[i]);
+    }
+#endif
 }
 
 void VolSliceRenderer::SetSampleSteps(unsigned int stepCount)
@@ -104,7 +112,6 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
 
     glm::vec3 vRight(cxt->viewMat[0][0],cxt->viewMat[1][0],cxt->viewMat[2][0]);
     glm::vec3 vUp(cxt->viewMat[0][1],cxt->viewMat[1][1],cxt->viewMat[2][1]);
-
 
     glBindVertexArray(_vao);
     glUseProgram(_dvrProg);
