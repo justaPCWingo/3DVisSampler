@@ -35,6 +35,7 @@ SOURCES += \
     ShaderMgr.cpp \
     SampleSet.cpp \
     ExampleGLView.cpp \
+    TemperatureSet.cpp \
     main.cpp \
     MainWindow.cpp \
     renderers/BaseRenderer.cpp \
@@ -55,6 +56,7 @@ HEADERS += \
     ExampleGLView.h \
     GLIncludes.h \
     MainWindow.h \
+    TemperatureSet.h \
     renderers/BaseRenderer.h \
     renderers/FenceProbePanel.h \
     renderers/FenceProbeRenderer.h \

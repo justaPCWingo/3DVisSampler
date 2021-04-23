@@ -1,10 +1,9 @@
 #include "SampleSet.h"
 #include <limits>
 #include <iostream>
+#include <fstream>
 #include <algorithm>
-
-const float SampleSet::TEMPMIN=0.;
-const float SampleSet::TEMPMAX=170.;
+#include <limits>
 
 SampleSet::SampleSet(const float valMin, const float valMax)
     :_valMin(valMin)
@@ -14,94 +13,10 @@ SampleSet::SampleSet(const float valMin, const float valMax)
 
 }
 
-SampleSet::SampleSet(const float valMin, const float valMax,std::initializer_list<glm::vec4> ilst)
-    :SampleSet(valMin,valMax)
-{
-    for(const glm::vec4 & v : ilst)
-    {
-        _centers.push_back(v);
-    }
-}
-
-SampleSet::SampleSet(std::istream &inData)
-    :SampleSet(0.,0.)
-{
-    float x,y,z,t;
-
-    inData>>_valMin;
-    inData>>_valMax;
-
-    while(inData.good())
-    {
-        inData>>x>>y>>z>>t;
-        _centers.push_back(glm::vec4(x,y,z,t));
-    }
-}
-
-void SampleSet::Add(const glm::vec3 &position, const float &temperature)
-{
-    _centers.emplace_back(glm::vec4(position,temperature));
-}
 
 float *SampleSet::GenerateData(const bool normalize)
 {
     return GenerateData(glm::ivec2(0,_cubeDim),glm::ivec2(0,_cubeDim),glm::ivec2(0,_cubeDim),normalize);
-}
-
-float *SampleSet::GenerateData(const glm::ivec2 &xRange, const glm::ivec2 &yRange, const glm::ivec2 &zRange, const bool normalize)
-{
-    //four points of 3 floats for each quad
-    const unsigned int buffSize=static_cast<unsigned int>((xRange[1]-xRange[0])*(zRange[1]-zRange[0])*(zRange[1]-zRange[0]));
-
-    float* dataBuff=new float[buffSize];
-
-    const float INC_STEP = GetStepIncrement();
-
-    glm::ivec3 diffs((xRange[1]-xRange[0]),(zRange[1]-zRange[0]),(zRange[1]-zRange[0]));
-    //initialize buffers
-    float xCoord, yCoord,zCoord;
-    float maxTemp=0.;
-    int currInd;
-    float vMin = std::numeric_limits<float>::max();
-    float vMax = std::numeric_limits<float>::min();
-    //construct data volume
-    for(int x=xRange[0]; x < xRange[1]; x++)
-    {
-        xCoord=(x*INC_STEP) - 1.f;
-        for(int y=yRange[0]; y< yRange[1]; y++)
-        {
-            yCoord=(y*INC_STEP) - 1.f;
-
-            for(int z=zRange[0]; z< zRange[1]; z++)
-            {
-                zCoord=(z*INC_STEP) - 1.f;
-
-                currInd=(((x-xRange[0])*diffs.y*diffs.z) + ((y-yRange[0])*diffs.z)+(z-zRange[0]));
-                //std::cout<<"( "<<x-xRange[0]<<", "<<y-yRange[0]<<", "<<z-zRange[0]<<" ): "<<currInd<<std::endl;
-
-                //add quad to xy
-                dataBuff[currInd]=Temperature(xCoord,yCoord,zCoord);
-
-                vMin = std::min(vMin,dataBuff[currInd]);
-                vMax = std::max(vMax,dataBuff[currInd]);
-
-                if(dataBuff[currInd]>maxTemp)
-                    maxTemp=dataBuff[currInd];
-                //printf("%i (%.2f,%.2f,%.2f)\n",currInd,dataBuff[currInd],dataBuff[currInd+1],dataBuff[currInd+2]);
-
-                //if(xCoord>.85 && yCoord<-.85 && zCoord<-.85)
-                //std::cout<<currInd<<": ("<<xCoord<<", "<<yCoord<<", "<<zCoord<<" ): "<<dataBuff[currInd]<<std::endl;
-            }
-        }
-    }
-
-    if(normalize)
-    {
-        float vRange = vMax-vMin;
-        for (unsigned int i=0; i<buffSize; ++i)
-            dataBuff[i] = (dataBuff[i]-vMin)/vRange;
-    }
-    return dataBuff;
 }
 
 void SampleSet::SetCubeDim(const unsigned int &cubeDim)
@@ -135,25 +50,6 @@ float SampleSet::GetStepIncrement() const
 }
 
 
-float SampleSet::Temperature( const float x, const float y, const float z )
-{
-    float t = 0.0;
-
-    for( auto center: _centers)
-    {
-        float dx = x - center.x;
-        float dy = y - center.y;
-        float dz = z - center.z;
-        float rsqd = pow(dx,2) + pow(dy,2) + pow(dz,2);
-        t += center.a * exp( -5.f*rsqd );
-    }
-
-    if( t > _valMax )
-        t = _valMax;
-
-    return t;
-}
-
 Octifier::Octifier(SampleSet *sampler, glm::ivec3 centerInd, const bool normalize)
     :_sampler(sampler)
     ,_normalize(normalize)
@@ -162,14 +58,14 @@ Octifier::Octifier(SampleSet *sampler, glm::ivec3 centerInd, const bool normaliz
     using namespace glm;
 
     unsigned int maxInd = sampler->GetCubeDim();
-    _ranges[0]={ ivec2(0,centerInd.x),      ivec2(0,centerInd.y),      ivec2(0,centerInd.z)      };
-    _ranges[1]={ ivec2(centerInd.x,maxInd), ivec2(0,centerInd.y),      ivec2(0,centerInd.z)      };
-    _ranges[2]={ ivec2(0,centerInd.x),      ivec2(centerInd.y,maxInd), ivec2(0,centerInd.z)      };
-    _ranges[3]={ ivec2(centerInd.x,maxInd), ivec2(centerInd.y,maxInd), ivec2(0,centerInd.z)      };
-    _ranges[4]={ ivec2(0,centerInd.x),      ivec2(0,centerInd.y),      ivec2(centerInd.z,maxInd) };
-    _ranges[5]={ ivec2(centerInd.x,maxInd), ivec2(0,centerInd.y),      ivec2(centerInd.z,maxInd) };
-    _ranges[6]={ ivec2(0,centerInd.x),      ivec2(centerInd.y,maxInd), ivec2(centerInd.z,maxInd) };
-    _ranges[7]={ ivec2(centerInd.x,maxInd), ivec2(centerInd.y,maxInd), ivec2(centerInd.z,maxInd) };
+    _ranges[0]={ {0,          centerInd.x}, {0,          centerInd.y}, {0,          centerInd.z} };
+    _ranges[1]={ {0,          centerInd.x}, {0,          centerInd.y}, {centerInd.z,maxInd     } };
+    _ranges[2]={ {0,          centerInd.x}, {centerInd.y,maxInd},      {0,          centerInd.z} };
+    _ranges[3]={ {0,          centerInd.x}, {centerInd.y,maxInd},      {centerInd.z,maxInd     } };
+    _ranges[4]={ {centerInd.x,maxInd},      {0,          centerInd.y}, {0,          centerInd.z} };
+    _ranges[5]={ {centerInd.x,maxInd},      {0,          centerInd.y}, {centerInd.z,maxInd     } };
+    _ranges[6]={ {centerInd.x,maxInd},      {centerInd.y,maxInd},      {0,          centerInd.z} };
+    _ranges[7]={ {centerInd.x,maxInd},      {centerInd.y,maxInd},      {centerInd.z,maxInd     } };
 
 }
 
@@ -194,4 +90,34 @@ float *Octifier::operator()(glm::ivec3 *counts)
         counts->z = xyzRange.zRange[1]-xyzRange.zRange[0];
     }
     return _sampler->GenerateData(xyzRange.xRange,xyzRange.yRange,xyzRange.zRange,_normalize);
+}
+
+glm::ivec3 Octifier::maxBuffSize() const
+{
+    glm::ivec3 maxes(-std::numeric_limits<float>::infinity());
+
+    for (int i=0;i<8;++i)
+    {
+        const SubRange &rng = _ranges[i];
+        for(int j=0;j<3;++j)
+        {
+            maxes[j]=std::max(maxes[j],rng[j][1]-rng[j][0]);
+        }
+    }
+    return maxes;
+}
+
+const glm::ivec2 &Octifier::SubRange::operator[](int i) const
+{
+    switch(i)
+    {
+        case 0:
+            return xRange;
+        case 1:
+            return yRange;
+        case 2:
+            return zRange;
+    }
+
+    throw std::exception();
 }

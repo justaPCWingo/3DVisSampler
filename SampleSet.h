@@ -8,13 +8,9 @@ class SampleSet
 {
 public:
     SampleSet(const float valMin, const float valMax);
-    SampleSet(const float valMin, const float valMax,std::initializer_list<glm::vec4> ilst);
-    SampleSet(std::istream & inData);
-
-    void Add(const glm::vec3 & position, const float & temperature);
 
     float* GenerateData(const bool normalize = false);
-    float* GenerateData(const glm::ivec2 &xRange, const glm::ivec2 &yRange, const glm::ivec2 &zRange, const bool normalize = false);
+    virtual float* GenerateData(const glm::ivec2 &xRange, const glm::ivec2 &yRange, const glm::ivec2 &zRange, const bool normalize = false)=0;
 
     void SetCubeDim(const unsigned int & cubeDim);
     unsigned int GetCubeDim() const;
@@ -23,16 +19,11 @@ public:
 
     float GetStepIncrement() const;
 
-    static const float TEMPMIN;
-    static const float TEMPMAX;
-
-private:
+protected:
     float _valMin;
     float _valMax;
-    std::vector<glm::vec4> _centers;
     unsigned int _cubeDim;
 
-    float Temperature( const float x, const float y, const float z );
 };
 
 class Octifier
@@ -42,13 +33,17 @@ public:
 
     float *operator()(glm::ivec3* counts = nullptr);
 
+    glm::ivec3 maxBuffSize() const;
 private:
 
     struct SubRange
     {
-        glm::vec2 xRange;
-        glm::vec2 yRange;
-        glm::vec2 zRange;
+        glm::ivec2 xRange;
+        glm::ivec2 yRange;
+        glm::ivec2 zRange;
+
+        const glm::ivec2 &operator [](int i) const;
+
     };
 
     SampleSet* _sampler;

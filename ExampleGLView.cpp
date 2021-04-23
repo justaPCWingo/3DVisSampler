@@ -1,6 +1,6 @@
 #include "GLIncludes.h"
 #include "ExampleGLView.h"
-#include "SampleSet.h"
+#include "TemperatureSet.h"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
 #include <fstream>
@@ -164,7 +164,7 @@ void ExampleGLView::initializeGL()
     _cxt.fColorLoc = _cxt.sMgr.GetUniformLocation(_cxt.fillProg,"fillColor");
 
     std::fstream inFile("dummyData.txt");
-    SampleSet data=SampleSet(inFile);
+    TemperatureSet data=TemperatureSet(inFile);
     inFile.close();
 
     const unsigned int NDIM = 128;
