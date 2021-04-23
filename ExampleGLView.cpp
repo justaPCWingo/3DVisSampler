@@ -1,6 +1,7 @@
 #include "GLIncludes.h"
 #include "ExampleGLView.h"
-#include "SampleSet.h"
+#include "TemperatureSet.h"
+#include "GLErrStream.h"
 #include <QSurfaceFormat>
 #include <QMouseEvent>
 #include <fstream>
@@ -164,21 +165,42 @@ void ExampleGLView::initializeGL()
     _cxt.fColorLoc = _cxt.sMgr.GetUniformLocation(_cxt.fillProg,"fillColor");
 
     std::fstream inFile("dummyData.txt");
-    SampleSet data=SampleSet(inFile);
+    if (!inFile.good())
+    {
+        std::cerr<<"Infile not found"<<std::endl;
+        exit(1);
+    }
+    TemperatureSet data=TemperatureSet(inFile);
     inFile.close();
 
     const unsigned int NDIM = 128;
     data.SetCubeDim(NDIM);
 
-#ifndef USE_DATA_CHUNKING
+#if not (defined(USE_TEX_CHUNKING) || defined(USE_BUFF_CHUNKING))
     _cxt.dataTexes[0] = LoadSampleSet(data);
 #else
     glm::ivec3 bisectFoci =glm::ivec3(64,64,64);
-    Octifier octer(&data,bisectFoci);
+    Octifier octer(&data,bisectFoci,true);
     //normalized offset
     _cxt.dataThresholds = static_cast<glm::vec3>(bisectFoci) / static_cast<float>(NDIM);
 
-    _cxt.dataTexes = LoadSampleOctet(octer,GL_TEXTURE0);
+#ifdef USE_TEX_CHUNKING
+    _cxt.dataTexes = SampleOctetToTex(octer,GL_TEXTURE0);
+#else
+    _cxt.dataValues=SampleOctetToVals(octer);
+    _cxt.texMaxdims = octer.maxBuffSize();
+    glGenTextures(1,&_cxt.dataTexes[0]);
+    glBindTexture(GL_TEXTURE_3D,_cxt.dataTexes[0]);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    glActiveTexture(GL_TEXTURE0);
+    glTexImage3D(GL_TEXTURE_3D,0,GL_RED,_cxt.texMaxdims.x,_cxt.texMaxdims.y,_cxt.texMaxdims.z,0,GL_RED,GL_FLOAT,nullptr);
+
+#endif
 #endif
 
     ResetPosition();
@@ -217,7 +239,11 @@ void ExampleGLView::paintGL()
 void ExampleGLView::closeEvent(QCloseEvent *event)
 {
     //Add cleanup here
-
+    for(size_t i=0; i<_cxt.dataValues.size();++i)
+    {
+        delete[] _cxt.dataValues[i];
+        _cxt.dataValues[i]=nullptr;
+    }
     glDeleteBuffers(BUFF_COUNT,_cxt.buffs);
     glDeleteVertexArrays(VAO_COUNT,_cxt.vao);
     glDeleteTextures(_cxt.dataTexes.size(),_cxt.dataTexes.data());
@@ -388,7 +414,7 @@ GLuint ExampleGLView::LoadSampleSet(SampleSet & samples)
 
 }
 
-std::vector<GLuint> ExampleGLView::LoadSampleOctet(Octifier & sampleGen,GLuint baseTexture)
+std::vector<GLuint> ExampleGLView::SampleOctetToTex(Octifier & sampleGen,GLuint baseTexture)
 {
     std::vector<GLuint> tIds(8,0);
 
@@ -403,11 +429,24 @@ std::vector<GLuint> ExampleGLView::LoadSampleOctet(Octifier & sampleGen,GLuint b
         glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-        glActiveTexture(baseTexture+i);
+        //glActiveTexture(baseTexture+i);
         float* buff = sampleGen(&counts);
         glTexImage3D(GL_TEXTURE_3D,0,GL_RED,counts.x,counts.y,counts.z,0,GL_RED,GL_FLOAT,buff);
         delete[] buff;
+
+        ASSERT_GL("TEX ISSUES");
     }
 
     return tIds;
+}
+
+std::vector<float *> ExampleGLView::SampleOctetToVals(Octifier &sampleGen)
+{
+    std::vector<float*> buffs(8,nullptr);
+
+    for(size_t i=0;i<buffs.size();++i)
+    {
+        buffs[i] = sampleGen();
+    }
+    return buffs;
 }

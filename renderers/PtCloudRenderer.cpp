@@ -1,6 +1,7 @@
 #include "PtCloudRenderer.h"
 #include "PtCloudPanel.h"
 #include "../ExampleGLView.h"
+#include "../GLErrStream.h"
 
 PtCloudRenderer::PtCloudRenderer(ExampleGLView* glView)
     :BaseRenderer(glView)
@@ -28,8 +29,8 @@ std::string PtCloudRenderer::GetDescription() const
 {
     return "A Point Cloud samples the data volume either at regular "
            "intervals, which will produce the \"Cornrow Effect\"; "
-            "jittering (offsetting each point by small random offsets)"
-            "can alleviate this artifact while maintaining proper sampling";
+            "jittering (offsetting each point by small random offsets) "
+            "can alleviate this artifact while maintaining proper sampling.";
 }
 
 void PtCloudRenderer::initGL(StateContext* cxt)
@@ -50,6 +51,8 @@ void PtCloudRenderer::initGL(StateContext* cxt)
     _minLoc = glGetUniformLocation(_ptSampleProg,"minVal");
     _maxLoc = glGetUniformLocation(_ptSampleProg,"maxVal");
     _jitterLoc = glGetUniformLocation(_ptSampleProg,"jitter");
+    _lbbLoc = glGetUniformLocation(_ptSampleProg,"leftBottomBack");
+    _rtfLoc = glGetUniformLocation(_ptSampleProg,"rightTopFront");
     glUseProgram(0);
 
     BaseRenderer::initGL(cxt);
@@ -65,9 +68,46 @@ void PtCloudRenderer::drawGL(StateContext *cxt)
 
     //glUniform1i(glGetUniformLocation(cxt.fillProg,"flatColor"),0);
 
+#if not (defined(USE_TEX_CHUNKING) || defined(USE_BUFF_CHUNKING))
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_3D,cxt->dataTexes[0]);
     glDrawArrays(GL_POINTS,0,_ptSampleCount);
+#else
+
+#ifdef USE_BUFF_CHUNKING
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_3D,cxt->dataTexes[0]);
+#endif
+
+    glm::vec3 minMaxes[]= {
+                            {0.,0.,0.},{.5,.5,.5},
+                            {.5,0.,0.},{1.,.5,.5},
+                            {0.,.5,0.},{.5,1.,.5},
+                            {.5,.5,0.},{1.,1.,.5},
+                            {0.,0.,.5},{.5,.5,1.},
+                            {.5,0.,.5},{1.,.5,1.},
+                            {0.,.5,.5},{.5,1.,1.},
+                            {.5,.5,.5},{1.,1.,1.},
+                          };
+
+    for(int i=0;i<8;++i)
+    {
+        glm::vec3 & mins=minMaxes[i*2];
+        glm::vec3 & maxes=minMaxes[(i*2)+1];
+        glUniform3fv(_lbbLoc,1,glm::value_ptr(mins));
+        glUniform3fv(_rtfLoc,1,glm::value_ptr(maxes));
+
+#ifdef USE_TEX_CHUNKING
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_3D,cxt->dataTexes[i]);
+#else
+        glTexSubImage3D(GL_TEXTURE0,0,0,0,0,cxt->texMaxdims.x,cxt->texMaxdims.y,cxt->texMaxdims.z,GL_RED,GL_FLOAT,cxt->dataValues[i]);
+#endif
+        glDrawArrays(GL_POINTS,0,_ptSampleCount);
+    }
+    glUniform3f(_lbbLoc,0.,0.,0.);
+    glUniform3f(_rtfLoc,1.,1.,1.);
+#endif
 
     glDisable(GL_DEPTH_TEST);
 }

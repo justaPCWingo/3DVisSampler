@@ -6,6 +6,9 @@ uniform float maxVal = 1.0;
 
 uniform bool isOutline = false;
 uniform vec4 outlineColor = vec4(0.,0.,0.,1.);
+uniform vec3 leftBottomBack=vec3(0);
+uniform vec3 rightTopFront=vec3(1);
+
 in vec3 fstu;
 
 out vec4 outColor;
@@ -100,14 +103,22 @@ float Lookup(vec3 inVec)
         return ret;
 }
 
+bool inBox(vec3 v)
+{
+    //https://stackoverflow.com/questions/12751080/glsl-point-inside-box-test/37426532
+
+    vec3 s = step(leftBottomBack, v) - step(rightTopFront, v);
+    return s.x*s.y*s.z>0;
+}
+
 void main(void)
 {
     if(!isOutline)
     {
-        if ( any(lessThan(fstu,vec3(0.))) || any(greaterThan(fstu,vec3(1.))))
+        if ( !inBox(fstu))
             discard;
-
-        float temp=Lookup(fstu);
+        vec3 adj = /*fstu;*/ (fstu - leftBottomBack)/(rightTopFront-leftBottomBack) ;
+        float temp=Lookup(adj);
         if (temp<minVal || temp>maxVal)
             discard;
         outColor=ColorForTemp(temp);

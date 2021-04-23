@@ -7,6 +7,7 @@ uniform mat4 mvpMat;
 uniform float xOffset=0.;
 uniform float yOffset=0.;
 uniform float zOffset=0.;
+uniform bool isOutline = false;
 
 vec3 ToTexPos(vec3 vert)
 {
@@ -32,6 +33,8 @@ void main(void)
     }
 
     gl_Position = mvpMat*pos;
+//    if(isOutline)
+//        gl_Position.z-=0.001;
 
     fstu=ToTexPos(pos.xyz);
 }

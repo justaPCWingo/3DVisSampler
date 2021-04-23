@@ -1,5 +1,4 @@
 #include "VolSliceRenderer.h"
-#include "../ExampleGLView.h"
 
 const unsigned int VolSliceRenderer::MAX_PLANE_COUNT = 1000;
 const float VolSliceRenderer::DIAGONAL_HEXT = sqrt(3.f);
@@ -41,8 +40,7 @@ std::string VolSliceRenderer::GetDescription() const
             "instead of a surface. This approach uses a series of planes facing the camera, "
             "rendered from back to front, which samples the volume with each pass. The more "
             "planes, the finer the sampling detail. Each plane is two triangles, and a GPU can "
-            "render millions of triangles in the blink of an eye, so the detail can be quite fine."
-            "\n\n**NOTE:** Sample Count widget does not work correctly for this example; will be fixed in the future";
+            "render millions of triangles in the blink of an eye, so the detail can be quite fine.";
 }
 
 void VolSliceRenderer::initGL(StateContext *cxt)
@@ -55,7 +53,7 @@ void VolSliceRenderer::initGL(StateContext *cxt)
     _vUpLoc=glGetUniformLocation(_dvrProg,"vUp");
     _vRightLoc=glGetUniformLocation(_dvrProg,"vRight");
     _vpLoc = glGetUniformLocation(_dvrProg,"vpMat");
-    _rotMatLoc=glGetUniformLocation(_dvrProg,"invRotMat");
+    _rotMatLoc=glGetUniformLocation(_dvrProg,"rotMat");
 
     glGenVertexArrays(1,&_vao);
     glGenBuffers(1,&_buff);
@@ -69,26 +67,6 @@ void VolSliceRenderer::initGL(StateContext *cxt)
     glBufferData(GL_ARRAY_BUFFER,sizeof(LocVert)*MAX_PLANE_COUNT*6,0,GL_DYNAMIC_DRAW);
     RegenerateSlices();
     BaseRenderer::initGL(cxt);
-
-#ifdef USE_DATA_CHUNKING
-    for(GLuint i=0;i<cxt->dataTexes.size();++i)
-    {
-        glActiveTexture(GL_TEXTURE0+i);
-        glBindTexture(GL_TEXTURE0+i,cxt->dataTexes[i]);
-    }
-#endif
-}
-
-void VolSliceRenderer::SetSampleSteps(unsigned int stepCount)
-{
-    if(_planeCount!=stepCount)
-    {
-        _planeCount = stepCount;
-        glBindVertexArray(_vao);
-        RegenerateSlices();
-        glBindVertexArray(0);
-        _glView->update();
-    }
 }
 
 void VolSliceRenderer::drawGL(StateContext *cxt)
@@ -97,27 +75,26 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
 
     glEnable(GL_BLEND);
 
-    // Set depth mask as read-only so cage is properly overlain, but rendering still works
-    // since this method requires rendering planes back-to-front
-    // If need be, we can manually fill in depth values based on final depth value, without
-    // using depth for self-rendering.
-
-    glEnable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-
     glm::mat4 rotMat = glm::inverse(cxt->mdlMat);
-    //Remove potential translations, keeping scaling and rotating
     rotMat[3]=glm::vec4(0.,0.,0.,1.);
+    std::cout<<"ROT:\n"<<rotMat<<std::endl;
+    //glm::mat4 mvMat = cxt->viewMat*mvMat;
+    glm::mat4 transMat;
+    transMat[3]=cxt->mdlMat[3];
     glm::mat4 vpMat = cxt->projMat * cxt->viewMat;
+    std::cout<<"VP Mat: \n"<<vpMat<<std::endl;
+    //glm::mat4 invMVMat = glm::inverse(mvMat);
 
     glm::vec3 vRight(cxt->viewMat[0][0],cxt->viewMat[1][0],cxt->viewMat[2][0]);
     glm::vec3 vUp(cxt->viewMat[0][1],cxt->viewMat[1][1],cxt->viewMat[2][1]);
 
+
     glBindVertexArray(_vao);
     glUseProgram(_dvrProg);
-    glUniform3fv(_threshLoc,1,glm::value_ptr(cxt->dataThresholds));
+    //glUniformMatrix4fv(_mvpLoc,1,GL_FALSE,glm::value_ptr(cxt->projMat*cxt->viewMat*transMat));
     glUniformMatrix4fv(_mvpLoc,1,GL_FALSE,glm::value_ptr(cxt->mvpMat));
     glUniformMatrix4fv(_vpLoc,1,GL_FALSE,glm::value_ptr(vpMat));
+    //glUniformMatrix4fv(_invmvLoc,1,GL_FALSE,glm::value_ptr(invMVMat));
     glUniformMatrix4fv(_rotMatLoc,1,GL_FALSE,glm::value_ptr(rotMat));
 
     glUniform3fv(_vUpLoc,1,glm::value_ptr(vUp));
@@ -125,10 +102,7 @@ void VolSliceRenderer::drawGL(StateContext *cxt)
 
 
     glDrawArrays(GL_TRIANGLES,0,_planeCount*6);
-
     glDisable(GL_BLEND);
-    glDepthMask(GL_TRUE);
-    glDisable(GL_DEPTH_TEST);
 }
 
 void VolSliceRenderer::RegenerateSlices()
@@ -141,7 +115,6 @@ void VolSliceRenderer::RegenerateSlices()
 
     unsigned index=0;
     float  offs;
-    //for(offs = DIAGONAL_HEXT; offs >= -DIAGONAL_HEXT; offs-=stepsize)
     for(offs = -DIAGONAL_HEXT; offs <= DIAGONAL_HEXT; offs+=stepsize)
     {
         BuildSlice(&buff[index],offs);

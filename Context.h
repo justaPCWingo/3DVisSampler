@@ -33,7 +33,9 @@ struct StateContext
     GLuint buffs[BUFF_COUNT]={0};
     //GLuint dataTex=0;
     std::vector<GLuint> dataTexes = std::vector<GLuint>(8,0);
+    std::vector<GLfloat*> dataValues = std::vector<GLfloat*>(8,nullptr);
     glm::vec3 dataThresholds = glm::vec3(1.);
+    glm::ivec3 texMaxdims = glm::ivec3(0);
 
     glm::mat4 projMat = IDENTITY;
     glm::mat4 viewMat= IDENTITY;
@@ -62,3 +64,4 @@ struct StateContext
 
 std::ostream & operator<<(std::ostream & out, glm::mat4 & inMat);
 std::ostream & operator<<(std::ostream & out, glm::vec4 & inMat);
+std::ostream & operator<<(std::ostream & out, glm::vec3 & inMat);

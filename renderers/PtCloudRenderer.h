@@ -34,6 +34,8 @@ private:
     GLint _minLoc;
     GLint _maxLoc;
     GLint _jitterLoc;
+    GLint _lbbLoc;
+    GLint _rtfLoc;
 
 };
 
