@@ -35,11 +35,15 @@ SOURCES += \
     ShaderMgr.cpp \
     SampleSet.cpp \
     ExampleGLView.cpp \
+    TemperatureSet.cpp \
     main.cpp \
     MainWindow.cpp \
     renderers/BaseRenderer.cpp \
     renderers/FenceProbePanel.cpp \
     renderers/FenceProbeRenderer.cpp \
+    renderers/IsosurfacePanel.cpp \
+    renderers/IsosurfacePanel.cpp \
+    renderers/IsosurfaceRenderer.cpp \
     renderers/PtCloudPanel.cpp \
     renderers/PtCloudRenderer.cpp \
     renderers/VolRayTraceRenderer.cpp \
@@ -55,9 +59,12 @@ HEADERS += \
     ExampleGLView.h \
     GLIncludes.h \
     MainWindow.h \
+    TemperatureSet.h \
     renderers/BaseRenderer.h \
     renderers/FenceProbePanel.h \
     renderers/FenceProbeRenderer.h \
+    renderers/IsosurfacePanel.h \
+    renderers/IsosurfaceRenderer.h \
     renderers/PtCloudPanel.h \
     renderers/PtCloudRenderer.h \
     renderers/VolRayTraceRenderer.h \
@@ -68,6 +75,7 @@ HEADERS += \
 
 FORMS += \
     MainWindow.ui \
+    renderers/IsosurfacePanel.ui \
     renderers/FenceProbePanel.ui \
     renderers/PtCloudPanel.ui \
     renderers/VolumeRenderPanel.ui
@@ -82,6 +90,7 @@ DISTFILES += \
     shaders/fence.vert \
     shaders/fill.frag \
     shaders/fill.vert \
+    shaders/isosurface.frag \
     shaders/raytraceBF.frag \
     shaders/raytraceBF.vert \
     shaders/raytraceDVR.frag \

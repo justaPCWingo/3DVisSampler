@@ -20,7 +20,6 @@ FenceProbeRenderer::FenceProbeRenderer(ExampleGLView* glView)
 
 FenceProbeRenderer::~FenceProbeRenderer()
 {
-    delete _panel;
 }
 
 void FenceProbeRenderer::updateProbePosition(const float val, const int ind)

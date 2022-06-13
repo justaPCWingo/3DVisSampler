@@ -116,7 +116,6 @@ float Lookup(vec3 inVec)
         return texture(volData,inVec).r;
 }
 
-
 void main()
 {
     vec2 pxLoc = gl_FragCoord.xy / screenSize;
