@@ -42,7 +42,6 @@ SOURCES += \
     renderers/FenceProbePanel.cpp \
     renderers/FenceProbeRenderer.cpp \
     renderers/IsosurfacePanel.cpp \
-    renderers/IsosurfacePanel.cpp \
     renderers/IsosurfaceRenderer.cpp \
     renderers/PtCloudPanel.cpp \
     renderers/PtCloudRenderer.cpp \
