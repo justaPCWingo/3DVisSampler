@@ -1,4 +1,4 @@
-QT       += core gui
+QT       += core gui openglwidgets
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -49,6 +49,7 @@ SOURCES += \
     renderers/VolumeRenderer.cpp
 
 HEADERS += \
+    ../glMapPort/GLIncludes.h \
     Context.h \
     GLErrStream.h \
     ShaderMgr.h \
