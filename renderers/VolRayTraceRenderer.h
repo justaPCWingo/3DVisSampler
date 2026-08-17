@@ -35,7 +35,7 @@ protected:
 
     GLuint _frameBuff;
     //GLuint _depthBuffs[2];
-    GLuint _txBuffs[2];
+    GLuint _txBuffs[BF_COUNT];
     GLuint _frontBackProg;
 
 };
